@@ -1,0 +1,6 @@
+Task Delegation
+
+1. Register and login process-Ray
+2. Book room and check bookings - Alfred Yeow
+3. Availability and about page - Jia Min
+4. Admin manage rooms and summary - Anderson Chung
