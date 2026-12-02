@@ -12,3 +12,4 @@ try {
 } catch (mysqli_sql_exception $ex) {
     die("Database connection failed. Check connection.php and make sure schema.sql has been imported.");
 }
+$conn->query("SET time_zone = '+08:00'");

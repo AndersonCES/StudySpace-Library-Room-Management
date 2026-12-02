@@ -14,6 +14,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const capacityNote = document.getElementById('capacity-note');
     const formError   = document.getElementById('form-error');
 
+    // Longest allowed booking (set by the server in booking_form.php)
+    const maxMinutes = parseInt(form.dataset.maxMinutes || '120', 10);
+    function toMin(t) {
+        const p = t.split(':').map(Number);
+        return p[0] * 60 + p[1];
+    }
+
     let members = JSON.parse(chipsBox.dataset.initial || '[]');
     let timer = null;
 
@@ -120,13 +127,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // End-time options must be later than the start time
+    // End-time options must be later than the start time, and within the maximum length
     function syncEndTimes() {
         const start = startInput.value;
         let firstEnabled = null;
         Array.from(endInput.options).forEach(function (option) {
             if (option.value === '') return;
-            option.disabled = start !== '' && option.value <= start;
+            option.disabled = start !== '' && (
+                option.value <= start ||
+                toMin(option.value) - toMin(start) > maxMinutes
+            );
             if (!option.disabled && firstEnabled === null) firstEnabled = option;
         });
         const current = endInput.options[endInput.selectedIndex];
@@ -149,6 +159,8 @@ document.addEventListener('DOMContentLoaded', function () {
         let message = '';
         if (startInput.value && endInput.value && endInput.value <= startInput.value) {
             message = 'End time must be later than the start time.';
+        } else if (startInput.value && endInput.value && toMin(endInput.value) - toMin(startInput.value) > maxMinutes) {
+            message = 'A booking can be at most ' + (maxMinutes / 60) + ' hours long.';
         } else if (members.length < 1) {
             message = 'Add at least one group member. A discussion room needs a minimum of 2 people.';
         } else if (capacity() !== null && members.length + 1 > capacity()) {

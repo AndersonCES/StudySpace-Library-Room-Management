@@ -2,7 +2,7 @@
 // Shared by book.php and edit_booking.php.
 // Expects: $action, $form (array), $rooms (array), $initial_members (array), $submit_label
 ?>
-<form action="<?php echo e($action); ?>" method="post" class="card form-grid" id="booking-form">
+<form action="<?php echo e($action); ?>" method="post" class="card form-grid" id="booking-form" data-max-minutes="<?php echo (int) MAX_BOOKING_MINUTES; ?>">
 
     <div class="field full">
         <span class="label">Booked by</span>
@@ -53,7 +53,7 @@
             </select>
         </div>
     </div>
-    <p class="hint full">Bookings run in <?php echo SLOT_MINUTES; ?>-minute steps, from <?php echo e(format_time(OPEN_TIME)); ?> to <?php echo e(format_time(CLOSE_TIME)); ?>.</p>
+    <p class="hint full">Bookings run in <?php echo SLOT_MINUTES; ?>-minute steps, from <?php echo e(format_time(OPEN_TIME)); ?> to <?php echo e(format_time(CLOSE_TIME)); ?>, for up to <?php echo MAX_BOOKING_MINUTES / 60; ?> hours.</p>
 
     <div class="field full member-search">
         <label for="member_search">Group members (at least 1 required)</label>

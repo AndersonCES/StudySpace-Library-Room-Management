@@ -4,11 +4,13 @@ if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
     session_start();
 }
+date_default_timezone_set('Asia/Kuala_Lumpur');
 require_once 'connection.php';
 
 const OPEN_TIME  = '08:00';
 const CLOSE_TIME = '22:00';
 const SLOT_MINUTES = 30;   // booking interval: 15, 30 or 60
+const MAX_BOOKING_MINUTES = 120;   // longest single booking
 
 /* ---------- Output & formatting ---------- */
 function e($value): string
@@ -212,6 +214,10 @@ function validate_booking(mysqli $conn, array $in, string $booker_id, int $exclu
         $errors[] = 'Times must be in ' . SLOT_MINUTES . '-minute steps.';
     } elseif ($data['start_time'] < OPEN_TIME || $data['end_time'] > CLOSE_TIME) {
         $errors[] = 'The library is open for bookings from ' . OPEN_TIME . ' to ' . CLOSE_TIME . '.';
+    } elseif (to_minutes($data['end_time']) - to_minutes($data['start_time']) > MAX_BOOKING_MINUTES) {
+        $errors[] = 'A booking can be at most ' . (MAX_BOOKING_MINUTES / 60) . ' hours long.';
+    } elseif ($data['booking_date'] === date('Y-m-d') && to_minutes($data['start_time']) < to_minutes(date('H:i'))) {
+        $errors[] = 'That start time has already passed today.';
     }
 
     if (strlen($data['notes']) > 255) {
